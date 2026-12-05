@@ -8,16 +8,152 @@
     body { font-family: sans-serif; margin: 0; padding: 20px; background: #003366; color: #fff; text-align: center; }
     .btn-inicio { display: block; margin: 20px auto; padding: 12px 28px; font-size: 16px; font-weight: 600; color: #003366; background: #ffffff; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); transition: transform 0.2s ease, background 0.2s ease; }
     .btn-inicio:hover { background: #e6f0ff; transform: translateY(-2px); }
+    .panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 960px; margin: 20px auto; text-align: left; }
+    .card { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; padding: 16px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); }
+    .card h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.2); padding-bottom: 8px; }
+    textarea, input { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 6px; border: 1px solid #ccc; background: #fff; color: #003366; font-size: 14px; margin-bottom: 8px; }
+    textarea { height: 110px; resize: vertical; }
+    .btn-act { padding: 6px 12px; margin-right: 6px; margin-bottom: 6px; border: none; border-radius: 6px; background: #ffcc00; color: #003366; font-weight: bold; cursor: pointer; }
+    .btn-act:hover { background: #ffd633; }
+    .timer-display { font-size: 28px; font-family: monospace; text-align: center; margin: 12px 0; background: rgba(0,0,0,0.25); border-radius: 6px; padding: 6px; }
+    .res-box { font-size: 13px; font-weight: bold; color: #ffeb3b; min-height: 20px; margin-top: 6px; }
   </style>
 </head>
 <body>
-  <h1>Promoción</h1>
+  <h1>Panel Privado</h1>
   <button type="button" class="btn-inicio">INICIO</button>
+
+  <div id="panel" class="panel-grid" style="display: none;">
+    <!-- 1. Bloc de notas rápido -->
+    <div class="card">
+      <h2>📝 Bloc de Notas Rápido</h2>
+      <textarea id="quick-notes" placeholder="Tus notas privadas..."></textarea>
+      <small style="opacity: 0.8;">Guardado automático local</small>
+    </div>
+
+    <!-- 2. Cronómetro de entrenamiento -->
+    <div class="card">
+      <h2>⏱️ Cronómetro de Entrenamiento</h2>
+      <div id="timer" class="timer-display">00:00.0</div>
+      <div>
+        <button id="btn-crono-start" class="btn-act">Iniciar</button>
+        <button id="btn-crono-pause" class="btn-act">Pausar</button>
+        <button id="btn-crono-reset" class="btn-act">Reiniciar</button>
+      </div>
+    </div>
+
+    <!-- 3. Calculadora de rendimiento -->
+    <div class="card">
+      <h2>⚡ Calculadora de Rendimiento</h2>
+      <label style="font-size:12px;">Distancia (km):</label>
+      <input type="number" id="calc-dist" step="0.01" placeholder="Ej. 5">
+      <label style="font-size:12px;">Tiempo total (minutos):</label>
+      <input type="number" id="calc-time" step="0.1" placeholder="Ej. 25">
+      <button id="btn-calc" class="btn-act">Calcular</button>
+      <div id="calc-output" class="res-box"></div>
+    </div>
+  </div>
+
   <script>
     (() => {
       const btn = document.querySelector('.btn-inicio');
       const titulo = document.querySelector('h1');
+      const panel = document.getElementById('panel');
+      const notesArea = document.getElementById('quick-notes');
+      let timerInterval = null;
+      let timerTime = 0;
       let audioCtx;
+
+      // Cargar nota guardada
+      notesArea.value = localStorage.getItem('panel_notas') || '';
+      notesArea.addEventListener('input', () => {
+        localStorage.setItem('panel_notas', notesArea.value);
+      });
+
+      // Cronómetro
+      const timerDisplay = document.getElementById('timer');
+      const formatTime = (ms) => {
+        const totalSec = Math.floor(ms / 1000);
+        const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const s = String(totalSec % 60).padStart(2, '0');
+        const dec = Math.floor((ms % 1000) / 100);
+        return `${m}:${s}.${dec}`;
+      };
+
+      let lastStamp = null;
+      document.getElementById('btn-crono-start').onclick = () => {
+        if (!timerInterval) {
+          lastStamp = performance.now();
+          timerInterval = setInterval(() => {
+            const now = performance.now();
+            timerTime += (now - lastStamp);
+            lastStamp = now;
+            timerDisplay.textContent = formatTime(timerTime);
+          }, 100);
+        }
+      };
+
+      document.getElementById('btn-crono-pause').onclick = () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      };
+
+      document.getElementById('btn-crono-reset').onclick = () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerTime = 0;
+        timerDisplay.textContent = '00:00.0';
+      };
+
+      // Calculadora de rendimiento (velocidad y ritmo)
+      document.getElementById('btn-calc').onclick = () => {
+        const d = parseFloat(document.getElementById('calc-dist').value);
+        const t = parseFloat(document.getElementById('calc-time').value);
+        const out = document.getElementById('calc-output');
+        if (d > 0 && t > 0) {
+          const vel = (d / (t / 60)).toFixed(2);
+          const ritmoDec = t / d;
+          const rMin = Math.floor(ritmoDec);
+          const rSec = String(Math.round((ritmoDec - rMin) * 60)).padStart(2, '0');
+          out.textContent = `Velocidad: ${vel} km/h | Ritmo: ${rMin}:${rSec} min/km`;
+        } else {
+          out.textContent = 'Ingresa distancia y tiempo válidos (> 0).';
+        }
+      };
+
+      // Autenticación con contraseña local
+      let desbloqueado = false;
+      btn.addEventListener('click', () => {
+        if (desbloqueado) {
+          desbloqueado = false;
+          panel.style.display = 'none';
+          btn.textContent = 'INICIO';
+          titulo.textContent = 'Panel Privado';
+          return;
+        }
+
+        const storedPass = localStorage.getItem('panel_pass');
+        if (!storedPass) {
+          const nueva = prompt('Configura tu contraseña local privada:');
+          if (nueva && nueva.trim()) {
+            localStorage.setItem('panel_pass', nueva.trim());
+            desbloqueado = true;
+            panel.style.display = 'grid';
+            btn.textContent = 'BLOQUEAR';
+            titulo.textContent = 'Panel Desbloqueado';
+          }
+        } else {
+          const intento = prompt('Ingresa tu contraseña:');
+          if (intento === storedPass) {
+            desbloqueado = true;
+            panel.style.display = 'grid';
+            btn.textContent = 'BLOQUEAR';
+            titulo.textContent = 'Panel Desbloqueado';
+          } else if (intento !== null) {
+            alert('Contraseña incorrecta.');
+          }
+        }
+      });
       let animTimer;
 
       function reproducirSonidoFuturista() {
