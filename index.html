@@ -29,6 +29,20 @@
   <h1>Panel Privado</h1>
   <button type="button" class="btn-inicio">INICIO</button>
 
+  <div id="pass-modal" class="pass-modal-backdrop" style="display:none">
+    <div class="pass-modal-card">
+      <h2 id="pass-modal-title" style="margin: 0;"></h2>
+      <div class="pass-input-wrap">
+        <input type="password" id="pass-modal-input" autocomplete="off">
+        <button type="button" id="pass-modal-toggle" class="pass-toggle-btn">Ver</button>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
+        <button type="button" id="pass-modal-cancel" class="pass-btn-cancel">Cancelar</button>
+        <button type="button" id="pass-modal-accept" class="pass-btn-accept">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="panel" class="panel-grid" style="display: none;">
     <!-- 1. Bloc de notas rápido -->
     <div class="card">
