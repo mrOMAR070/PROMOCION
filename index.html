@@ -13,6 +13,84 @@
 <body>
   <h1>Promoción</h1>
   <button type="button" class="btn-inicio">INICIO</button>
-  <script></script>
+  <script>
+    (() => {
+      const btn = document.querySelector('.btn-inicio');
+      const titulo = document.querySelector('h1');
+      let audioCtx;
+      let animTimer;
+
+      function reproducirSonidoFuturista() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const ahora = audioCtx.currentTime;
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const filtro = audioCtx.createBiquadFilter();
+        const ganancia = audioCtx.createGain();
+
+        osc1.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(220, ahora);
+        osc1.frequency.exponentialRampToValueAtTime(880, ahora + 0.18);
+        osc1.frequency.exponentialRampToValueAtTime(440, ahora + 0.45);
+
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(440, ahora);
+        osc2.frequency.exponentialRampToValueAtTime(1320, ahora + 0.25);
+
+        filtro.type = 'lowpass';
+        filtro.frequency.setValueAtTime(600, ahora);
+        filtro.frequency.exponentialRampToValueAtTime(3200, ahora + 0.2);
+        filtro.frequency.exponentialRampToValueAtTime(800, ahora + 0.45);
+
+        ganancia.gain.setValueAtTime(0.001, ahora);
+        ganancia.gain.exponentialRampToValueAtTime(0.18, ahora + 0.05);
+        ganancia.gain.exponentialRampToValueAtTime(0.001, ahora + 0.48);
+
+        osc1.connect(filtro);
+        osc2.connect(filtro);
+        filtro.connect(ganancia);
+        ganancia.connect(audioCtx.destination);
+
+        osc1.start(ahora);
+        osc2.start(ahora);
+        osc1.stop(ahora + 0.5);
+        osc2.stop(ahora + 0.5);
+      }
+
+      function cambiarTituloSuave(nuevoTexto) {
+        if (!titulo) {
+          document.title = nuevoTexto;
+          return;
+        }
+        clearTimeout(animTimer);
+        titulo.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+        titulo.style.opacity = '0';
+        titulo.style.transform = 'translateY(-8px)';
+
+        animTimer = setTimeout(() => {
+          titulo.textContent = nuevoTexto;
+          document.title = nuevoTexto;
+          titulo.style.transform = 'translateY(8px)';
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              titulo.style.opacity = '1';
+              titulo.style.transform = 'translateY(0)';
+            });
+          });
+        }, 350);
+      }
+
+      if (btn) {
+        btn.addEventListener('click', () => {
+          reproducirSonidoFuturista();
+          cambiarTituloSuave('¡Promoción Iniciada!');
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
