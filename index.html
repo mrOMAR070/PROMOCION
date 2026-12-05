@@ -17,6 +17,12 @@
     .btn-act:hover { background: #ffd633; }
     .timer-display { font-size: 28px; font-family: monospace; text-align: center; margin: 12px 0; background: rgba(0,0,0,0.25); border-radius: 6px; padding: 6px; }
     .res-box { font-size: 13px; font-weight: bold; color: #ffeb3b; min-height: 20px; margin-top: 6px; }
+    .pass-modal-backdrop { position: fixed; inset: 0; background: rgba(0, 18, 40, 0.72); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 9999; }
+    .pass-modal-card { width: 100%; max-width: 360px; background: #0a3d73; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 12px; padding: 20px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); color: #fff; text-align: left; box-sizing: border-box; }
+    .pass-input-wrap { position: relative; display: flex; align-items: center; margin-top: 10px; }
+    .pass-toggle-btn { position: absolute; right: 8px; top: 6px; background: transparent; border: none; color: #003366; font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 6px; border-radius: 4px; }
+    .pass-btn-cancel { padding: 8px 14px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 6px; background: transparent; color: #fff; font-weight: 600; cursor: pointer; }
+    .pass-btn-accept { padding: 8px 16px; border: none; border-radius: 6px; background: #ffcc00; color: #003366; font-weight: bold; cursor: pointer; }
   </style>
 </head>
 <body>
