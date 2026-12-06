@@ -14,7 +14,7 @@
     .btn-inicio:hover { background: #003b14; color: #ffffff; box-shadow: 0 0 20px rgba(0, 255, 65, 0.7); transform: translateY(-2px); }
     .btn-inicio:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; background: rgba(0, 20, 5, 0.6); color: #00aa33; }
     .minigame-wrap { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; margin: 110px auto 24px; max-width: 340px; }
-    #minigame-canvas { width: 320px; height: 180px; background: #000; border: 1px solid #00ff41; border-radius: 8px; box-shadow: 0 0 18px rgba(0, 255, 65, 0.35), inset 0 0 12px rgba(0, 255, 65, 0.15); display: block; touch-action: none; }
+    #minigame-canvas { width: 320px; height: 180px; background: transparent; border: 1px solid #00ff41; border-radius: 8px; box-shadow: 0 0 18px rgba(0, 255, 65, 0.35), inset 0 0 12px rgba(0, 255, 65, 0.15); display: block; touch-action: none; }
     .minigame-jump-btn { width: 180px; padding: 14px 24px; font-family: monospace; font-size: 16px; font-weight: 700; color: #000; background: #00ff41; border: 1px solid #00ff66; border-radius: 8px; cursor: pointer; box-shadow: 0 0 16px rgba(0, 255, 65, 0.6); text-transform: uppercase; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: transform 0.08s ease, box-shadow 0.12s ease; }
     .minigame-jump-btn:active { transform: scale(0.96); background: #33ff66; box-shadow: 0 0 24px #00ff41; }
     .panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 960px; margin: 20px auto; text-align: left; }
@@ -421,27 +421,7 @@
         cameraX = Math.max(0, player.x - 60);
 
         // --- RENDER HACKER VERDE NEÓN ---
-        mgCtx.fillStyle = '#010b03';
-        mgCtx.fillRect(0, 0, mgCanvas.width, mgCanvas.height);
-
-        // Cuadrícula cyberpunk de fondo
-        mgCtx.save();
-        mgCtx.strokeStyle = 'rgba(0, 255, 65, 0.08)';
-        mgCtx.lineWidth = 1;
-        const gridOffset = -(cameraX % 20);
-        for (let gx = gridOffset; gx < mgCanvas.width; gx += 20) {
-          mgCtx.beginPath();
-          mgCtx.moveTo(gx, 0);
-          mgCtx.lineTo(gx, mgCanvas.height);
-          mgCtx.stroke();
-        }
-        for (let gy = 0; gy < mgCanvas.height; gy += 20) {
-          mgCtx.beginPath();
-          mgCtx.moveTo(0, gy);
-          mgCtx.lineTo(mgCanvas.width, gy);
-          mgCtx.stroke();
-        }
-        mgCtx.restore();
+        mgCtx.clearRect(0, 0, mgCanvas.width, mgCanvas.height);
 
         mgCtx.save();
         mgCtx.translate(-cameraX, 0);
