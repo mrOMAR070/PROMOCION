@@ -263,62 +263,277 @@
         });
       });
 
-      let desbloqueado = false;
-      btn.addEventListener('click', async () => {
-        if (passModal.style.display !== 'none') return;
+      // Minijuego Hacker de Plataformas
+      const mgWrap = document.getElementById('minigame-wrap');
+      const mgCanvas = document.getElementById('minigame-canvas');
+      const mgCtx = mgCanvas.getContext('2d');
+      const jumpBtn = document.getElementById('minigame-jump-btn');
+      let mgAnimId = null;
+      let mgTicks = 0;
 
-        if (desbloqueado) {
-          desbloqueado = false;
-          panel.style.display = 'none';
-          btn.textContent = 'INICIO';
-          titulo.textContent = 'Panel Privado';
+      // Configuración de nivel (Mario + Hacker Neon)
+      const LEVEL_END = 1680;
+      const FLAG_X = 1620;
+      const GRAVITY = 0.44;
+      const JUMP_FORCE = -8.2;
+      const SPEED_X = 2.3;
+
+      let player = { x: 30, y: 110, w: 14, h: 18, vy: 0, onGround: false };
+      let cameraX = 0;
+
+      const basePlatforms = [
+        // Suelos y escalones (x, y, w, h)
+        { x: 0, y: 148, w: 270, h: 32 },
+        // Primer pozo (270 a 350) con bloque flotante en el centro
+        { x: 300, y: 116, w: 36, h: 12 },
+        { x: 350, y: 148, w: 110, h: 32 },
+        // Bloques escalonados 1
+        { x: 470, y: 124, w: 34, h: 24 },
+        { x: 510, y: 98, w: 34, h: 50 },
+        { x: 550, y: 72, w: 36, h: 76 },
+        // Pozo 2 (586 a 660) con escalón de aterrizaje
+        { x: 615, y: 108, w: 34, h: 12 },
+        { x: 660, y: 148, w: 190, h: 32 },
+        // Bloques escalonados 2
+        { x: 860, y: 122, w: 34, h: 26 },
+        { x: 900, y: 96, w: 34, h: 52 },
+        // Pozo 3 (934 a 1020) con plataforma flotante
+        { x: 960, y: 112, w: 32, h: 12 },
+        { x: 1020, y: 148, w: 220, h: 32 },
+        // Gran escalera final hacia la bandera
+        { x: 1250, y: 124, w: 34, h: 24 },
+        { x: 1290, y: 100, w: 34, h: 48 },
+        { x: 1330, y: 76, w: 34, h: 72 },
+        // Pozo final (1364 a 1430)
+        { x: 1385, y: 96, w: 34, h: 12 },
+        { x: 1430, y: 148, w: 260, h: 32 }
+      ];
+
+      const initialEnemies = [
+        { x: 190, y: 134, w: 14, h: 14, minX: 160, maxX: 240, vx: 1.1, dir: 1 },
+        { x: 400, y: 134, w: 14, h: 14, minX: 370, maxX: 430, vx: 1.2, dir: 1 },
+        { x: 740, y: 134, w: 14, h: 14, minX: 680, maxX: 810, vx: 1.3, dir: 1 },
+        { x: 1110, y: 134, w: 14, h: 14, minX: 1040, maxX: 1180, vx: 1.4, dir: 1 }
+      ];
+      let enemies = [];
+
+      const resetPlayerAndEnemies = () => {
+        player.x = 30;
+        player.y = 110;
+        player.vy = 0;
+        player.onGround = false;
+        cameraX = 0;
+        enemies = initialEnemies.map(e => ({ ...e }));
+      };
+
+      const doJump = () => {
+        if (player.onGround) {
+          player.vy = JUMP_FORCE;
+          player.onGround = false;
+        }
+      };
+
+      // Disparador de salto con soporte táctil, clic o teclado
+      mgCanvas.addEventListener('pointerdown', (e) => { e.preventDefault(); doJump(); });
+      jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); doJump(); });
+      window.addEventListener('keydown', (e) => {
+        if ((e.code === 'Space' || e.code === 'ArrowUp') && mgWrap.style.display !== 'none') {
+          e.preventDefault();
+          doJump();
+        }
+      });
+
+      const finalizarMinijuegoVictoria = () => {
+        if (mgAnimId) cancelAnimationFrame(mgAnimId);
+        mgAnimId = null;
+        mgWrap.style.display = 'none';
+
+        // Reiniciar el contador a 0
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerTime = 0;
+        timerDisplay.textContent = '00:00.0';
+
+        // Volver a habilitar botón INICIO para reintentar
+        btn.disabled = false;
+        btn.textContent = 'INICIO';
+      };
+
+      const updateAndRenderMinigame = () => {
+        mgTicks++;
+
+        // Movimiento automático a la derecha y gravedad
+        player.x += SPEED_X;
+        player.vy += GRAVITY;
+        player.y += player.vy;
+        player.onGround = false;
+
+        // Colisión con plataformas
+        for (const plat of basePlatforms) {
+          const prevY = player.y - player.vy;
+          const dentroX = (player.x + player.w > plat.x) && (player.x < plat.x + plat.w);
+
+          if (dentroX) {
+            // Aterrizaje sobre la parte superior
+            if (player.vy >= 0 && prevY + player.h <= plat.y + 4 && player.y + player.h >= plat.y) {
+              player.y = plat.y - player.h;
+              player.vy = 0;
+              player.onGround = true;
+            }
+          }
+        }
+
+        // Si cae en pozo -> reinicia el nivel
+        if (player.y > mgCanvas.height + 20) {
+          resetPlayerAndEnemies();
+        }
+
+        // Actualizar y comprobar colisión con enemigos
+        for (const em of enemies) {
+          em.x += em.vx * em.dir;
+          if (em.x <= em.minX) { em.x = em.minX; em.dir = 1; }
+          else if (em.x >= em.maxX) { em.x = em.maxX; em.dir = -1; }
+
+          // Choque AABB con enemigo -> reinicia nivel
+          const hitX = player.x < em.x + em.w && player.x + player.w > em.x;
+          const hitY = player.y < em.y + em.h && player.y + player.h > em.y;
+          if (hitX && hitY) {
+            resetPlayerAndEnemies();
+            break;
+          }
+        }
+
+        // Tocar asta de la bandera meta -> oculta juego, reinicia contador a 0 y rehabilita botón INICIO
+        if (player.x + player.w >= FLAG_X) {
+          finalizarMinijuegoVictoria();
           return;
         }
 
-        const storedPass = localStorage.getItem('panel_pass');
-        if (!storedPass) {
-          const nueva = await pedirPassword('Configura tu contraseña local privada:');
-          passModal.style.display = 'none';
-          if (nueva && nueva.trim()) {
-            localStorage.setItem('panel_pass', nueva.trim());
-            desbloqueado = true;
-            panel.style.display = 'grid';
-            btn.textContent = 'BLOQUEAR';
-            titulo.textContent = 'Panel Desbloqueado';
-            btn.blur();
-          }
+        // Cámara de seguimiento
+        cameraX = Math.max(0, player.x - 60);
+
+        // --- RENDER HACKER VERDE NEÓN ---
+        mgCtx.fillStyle = '#010b03';
+        mgCtx.fillRect(0, 0, mgCanvas.width, mgCanvas.height);
+
+        // Cuadrícula cyberpunk de fondo
+        mgCtx.save();
+        mgCtx.strokeStyle = 'rgba(0, 255, 65, 0.08)';
+        mgCtx.lineWidth = 1;
+        const gridOffset = -(cameraX % 20);
+        for (let gx = gridOffset; gx < mgCanvas.width; gx += 20) {
+          mgCtx.beginPath();
+          mgCtx.moveTo(gx, 0);
+          mgCtx.lineTo(gx, mgCanvas.height);
+          mgCtx.stroke();
+        }
+        for (let gy = 0; gy < mgCanvas.height; gy += 20) {
+          mgCtx.beginPath();
+          mgCtx.moveTo(0, gy);
+          mgCtx.lineTo(mgCanvas.width, gy);
+          mgCtx.stroke();
+        }
+        mgCtx.restore();
+
+        mgCtx.save();
+        mgCtx.translate(-cameraX, 0);
+
+        // Dibujar plataformas y bloques escalonados
+        for (const p of basePlatforms) {
+          mgCtx.fillStyle = '#001a06';
+          mgCtx.fillRect(p.x, p.y, p.w, p.h);
+          mgCtx.strokeStyle = '#00ff41';
+          mgCtx.lineWidth = 1.5;
+          mgCtx.shadowColor = '#00ff41';
+          mgCtx.shadowBlur = 6;
+          mgCtx.strokeRect(p.x, p.y, p.w, p.h);
+
+          // Detalles decorativos estilo bloques hacker
+          mgCtx.fillStyle = 'rgba(0, 255, 65, 0.25)';
+          mgCtx.fillRect(p.x + 3, p.y + 3, p.w - 6, 2);
+        }
+
+        // Asta de la bandera meta
+        mgCtx.shadowBlur = 10;
+        mgCtx.shadowColor = '#00ff41';
+        mgCtx.fillStyle = '#00ff41';
+        // Base y poste
+        mgCtx.fillRect(FLAG_X, 36, 4, 112);
+        // Esfera superior
+        mgCtx.beginPath();
+        mgCtx.arc(FLAG_X + 2, 36, 4, 0, Math.PI * 2);
+        mgCtx.fill();
+        // Bandera hacker neón ondeando
+        const flagWave = Math.sin(mgTicks * 0.15) * 3;
+        mgCtx.fillStyle = '#00ff66';
+        mgCtx.beginPath();
+        mgCtx.moveTo(FLAG_X + 4, 40);
+        mgCtx.lineTo(FLAG_X + 30 + flagWave, 48);
+        mgCtx.lineTo(FLAG_X + 4, 58);
+        mgCtx.closePath();
+        mgCtx.fill();
+        mgCtx.fillStyle = '#000';
+        mgCtx.font = 'bold 8px monospace';
+        mgCtx.fillText('>_', FLAG_X + 8, 50);
+
+        // Dibujar enemigos (glitch bots)
+        for (const em of enemies) {
+          mgCtx.fillStyle = '#ff003c';
+          mgCtx.shadowColor = '#ff003c';
+          mgCtx.shadowBlur = 8;
+          mgCtx.fillRect(em.x, em.y, em.w, em.h);
+          // Ojo o núcleo glitch
+          mgCtx.fillStyle = '#00ff66';
+          mgCtx.fillRect(em.x + 3, em.y + 4, 4, 4);
+          mgCtx.fillRect(em.x + 8, em.y + 4, 3, 4);
+        }
+
+        // Dibujar personaje hacker (estilo Mario runner neon)
+        mgCtx.shadowColor = '#00ff41';
+        mgCtx.shadowBlur = 8;
+        // Cabeza con visor
+        mgCtx.fillStyle = '#00ff41';
+        mgCtx.fillRect(player.x + 2, player.y, 10, 6);
+        mgCtx.fillStyle = '#000';
+        mgCtx.fillRect(player.x + 6, player.y + 2, 5, 2);
+        // Torso
+        mgCtx.fillStyle = '#00cc33';
+        mgCtx.fillRect(player.x + 1, player.y + 6, 12, 7);
+        // Piernas animadas al correr o saltar
+        mgCtx.fillStyle = '#00ff41';
+        if (!player.onGround) {
+          mgCtx.fillRect(player.x, player.y + 13, 5, 5);
+          mgCtx.fillRect(player.x + 8, player.y + 12, 5, 4);
         } else {
-          while (true) {
-            const intento = await pedirPassword('Ingresa tu contraseña:');
-            if (intento === null) {
-              break;
-            }
-            if (intento === storedPass) {
-              const modalCard = passModal.querySelector('.pass-modal-card');
-              modalCard.classList.remove('error-blink');
-              if (passModalError) passModalError.textContent = '';
-              passModal.style.display = 'none';
-              desbloqueado = true;
-              panel.style.display = 'grid';
-              btn.textContent = 'BLOQUEAR';
-              titulo.textContent = 'Panel Desbloqueado';
-              if (document.activeElement && typeof document.activeElement.blur === 'function') {
-                document.activeElement.blur();
-              }
-              btn.blur();
-              break;
-            } else {
-              const modalCard = passModal.querySelector('.pass-modal-card');
-              modalCard.classList.add('error-blink');
-              if (passModalError) passModalError.textContent = 'Contraseña incorrecta.';
-              passModalInput.value = '';
-            }
-          }
-          if (navigator.virtualKeyboard && typeof navigator.virtualKeyboard.hide === 'function') {
-            navigator.virtualKeyboard.hide();
+          const legPhase = Math.floor(mgTicks / 4) % 2;
+          if (legPhase === 0) {
+            mgCtx.fillRect(player.x + 1, player.y + 13, 4, 5);
+            mgCtx.fillRect(player.x + 8, player.y + 13, 4, 4);
+          } else {
+            mgCtx.fillRect(player.x + 3, player.y + 13, 4, 4);
+            mgCtx.fillRect(player.x + 9, player.y + 13, 4, 5);
           }
         }
-      });
+
+        mgCtx.restore();
+
+        // HUD hacker superior
+        mgCtx.fillStyle = '#00ff66';
+        mgCtx.font = '10px monospace';
+        const dist = Math.min(100, Math.floor((player.x / FLAG_X) * 100));
+        mgCtx.fillText(`DATA_FLOW: ${dist}%  [META: ${FLAG_X}m]`, 8, 14);
+
+        mgAnimId = requestAnimationFrame(updateAndRenderMinigame);
+      };
+
+      const iniciarMinijuego = () => {
+        btn.disabled = true;
+        mgWrap.style.display = 'flex';
+        resetPlayerAndEnemies();
+        if (mgAnimId) cancelAnimationFrame(mgAnimId);
+        mgAnimId = requestAnimationFrame(updateAndRenderMinigame);
+      };
+
       let animTimer;
 
       function reproducirSonidoFuturista() {
@@ -389,6 +604,7 @@
         btn.addEventListener('click', () => {
           reproducirSonidoFuturista();
           cambiarTituloSuave('¡Promoción Iniciada!');
+          iniciarMinijuego();
         });
       }
     })();
