@@ -5,27 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Promoción</title>
   <style>
-    body { font-family: sans-serif; margin: 0; padding: 20px; background: #003366; color: #fff; text-align: center; }
-    .btn-inicio { display: block; margin: 20px auto; padding: 12px 28px; font-size: 16px; font-weight: 600; color: #003366; background: #ffffff; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); transition: transform 0.2s ease, background 0.2s ease; }
-    .btn-inicio:hover { background: #e6f0ff; transform: translateY(-2px); }
+    body { font-family: monospace, sans-serif; margin: 0; padding: 20px; background: #000; color: #00ff66; text-align: center; }
+    #matrix-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; display: block; }
+    h1 { text-shadow: 0 0 10px #00ff41; }
+    .btn-inicio { display: block; margin: 20px auto; padding: 12px 28px; font-size: 16px; font-weight: 700; color: #00ff66; background: rgba(0, 20, 5, 0.85); border: 1px solid #00ff41; border-radius: 8px; cursor: pointer; box-shadow: 0 0 15px rgba(0, 255, 65, 0.3); text-shadow: 0 0 5px #00ff41; transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease; }
+    .btn-inicio:hover { background: #003b14; color: #ffffff; box-shadow: 0 0 20px rgba(0, 255, 65, 0.7); transform: translateY(-2px); }
     .panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 960px; margin: 20px auto; text-align: left; }
-    .card { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; padding: 16px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); }
-    .card h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.2); padding-bottom: 8px; }
-    textarea, input { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 6px; border: 1px solid #ccc; background: #fff; color: #003366; font-size: 14px; margin-bottom: 8px; }
+    .card { background: rgba(0, 15, 5, 0.82); backdrop-filter: blur(6px); border: 1px solid #00ff41; border-radius: 10px; padding: 16px; box-shadow: 0 0 16px rgba(0, 255, 65, 0.15); }
+    .card h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid rgba(0, 255, 65, 0.35); padding-bottom: 8px; color: #00ff66; text-shadow: 0 0 6px rgba(0, 255, 65, 0.4); }
+    textarea, input { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 6px; border: 1px solid #00aa33; background: #020d04; color: #00ff66; font-family: monospace; font-size: 14px; margin-bottom: 8px; }
+    textarea:focus, input:focus { border-color: #00ff41; box-shadow: 0 0 8px rgba(0, 255, 65, 0.5); outline: none; }
     textarea { height: 110px; resize: vertical; }
-    .btn-act { padding: 6px 12px; margin-right: 6px; margin-bottom: 6px; border: none; border-radius: 6px; background: #ffcc00; color: #003366; font-weight: bold; cursor: pointer; }
-    .btn-act:hover { background: #ffd633; }
-    .timer-display { font-size: 28px; font-family: monospace; text-align: center; margin: 12px 0; background: rgba(0,0,0,0.25); border-radius: 6px; padding: 6px; }
-    .res-box { font-size: 13px; font-weight: bold; color: #ffeb3b; min-height: 20px; margin-top: 6px; }
-    .pass-modal-backdrop { position: fixed; inset: 0; background: rgba(0, 18, 40, 0.72); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 9999; }
-    .pass-modal-card { width: 100%; max-width: 360px; background: #0a3d73; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 12px; padding: 20px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4); color: #fff; text-align: left; box-sizing: border-box; }
+    .btn-act { padding: 6px 12px; margin-right: 6px; margin-bottom: 6px; border: 1px solid #00ff41; border-radius: 6px; background: #00220d; color: #00ff66; font-weight: bold; cursor: pointer; text-shadow: 0 0 4px #00ff41; transition: background 0.2s, box-shadow 0.2s; }
+    .btn-act:hover { background: #00ff41; color: #000; box-shadow: 0 0 10px #00ff41; }
+    .timer-display { font-size: 28px; font-family: monospace; text-align: center; margin: 12px 0; background: rgba(0, 0, 0, 0.7); border: 1px solid #00ff41; border-radius: 6px; padding: 6px; color: #00ff66; text-shadow: 0 0 8px #00ff41; }
+    .res-box { font-size: 13px; font-weight: bold; color: #00ff66; min-height: 20px; margin-top: 6px; text-shadow: 0 0 5px #00ff41; }
+    .pass-modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 9999; }
+    .pass-modal-card { width: 100%; max-width: 360px; background: #020f05; border: 1px solid #00ff41; border-radius: 12px; padding: 20px; box-shadow: 0 0 25px rgba(0, 255, 65, 0.35); color: #00ff66; text-align: left; box-sizing: border-box; }
     .pass-input-wrap { position: relative; display: flex; align-items: center; margin-top: 10px; }
-    .pass-toggle-btn { position: absolute; right: 8px; top: 6px; background: transparent; border: none; color: #003366; font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 6px; border-radius: 4px; }
-    .pass-btn-cancel { padding: 8px 14px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 6px; background: transparent; color: #fff; font-weight: 600; cursor: pointer; }
-    .pass-btn-accept { padding: 8px 16px; border: none; border-radius: 6px; background: #ffcc00; color: #003366; font-weight: bold; cursor: pointer; }
+    .pass-toggle-btn { position: absolute; right: 8px; top: 6px; background: transparent; border: none; color: #00ff66; font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 6px; border-radius: 4px; }
+    .pass-toggle-btn:hover { text-shadow: 0 0 6px #00ff41; }
+    .pass-btn-cancel { padding: 8px 14px; border: 1px solid rgba(0, 255, 65, 0.4); border-radius: 6px; background: transparent; color: #88ffaa; font-weight: 600; cursor: pointer; }
+    .pass-btn-cancel:hover { background: rgba(0, 255, 65, 0.15); }
+    .pass-btn-accept { padding: 8px 16px; border: 1px solid #00ff41; border-radius: 6px; background: #00ff41; color: #000; font-weight: bold; cursor: pointer; box-shadow: 0 0 10px rgba(0, 255, 65, 0.5); }
+    .pass-btn-accept:hover { background: #33ff66; box-shadow: 0 0 15px #00ff41; }
   </style>
 </head>
 <body>
+  <canvas id="matrix-canvas"></canvas>
   <h1>Panel Privado</h1>
   <button type="button" class="btn-inicio">INICIO</button>
 
@@ -76,6 +83,38 @@
 
   <script>
     (() => {
+      // Animación Matrix Canvas
+      const matrixCanvas = document.getElementById('matrix-canvas');
+      const ctx = matrixCanvas.getContext('2d');
+      const chars = '0123456789ABCDEFｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ'.split('');
+      const fontSize = 14;
+      let drops = [];
+
+      const resizeMatrix = () => {
+        matrixCanvas.width = window.innerWidth;
+        matrixCanvas.height = window.innerHeight;
+        const cols = Math.floor(matrixCanvas.width / fontSize);
+        drops = Array(cols).fill(1);
+      };
+      resizeMatrix();
+      window.addEventListener('resize', resizeMatrix);
+
+      const renderMatrix = () => {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+        ctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+        ctx.fillStyle = '#00ff41';
+        ctx.font = `${fontSize}px monospace`;
+        for (let i = 0; i < drops.length; i++) {
+          const char = chars[Math.floor(Math.random() * chars.length)];
+          ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+          if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+      };
+      setInterval(renderMatrix, 35);
+
       const btn = document.querySelector('.btn-inicio');
       const titulo = document.querySelector('h1');
       const panel = document.getElementById('panel');
