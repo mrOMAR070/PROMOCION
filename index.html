@@ -169,6 +169,13 @@
             panel.style.display = 'grid';
             btn.textContent = 'BLOQUEAR';
             titulo.textContent = 'Panel Desbloqueado';
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+              document.activeElement.blur();
+            }
+            btn.blur();
+            if (navigator.virtualKeyboard && typeof navigator.virtualKeyboard.hide === 'function') {
+              navigator.virtualKeyboard.hide();
+            }
           } else if (intento !== null) {
             alert('Contraseña incorrecta.');
           }
