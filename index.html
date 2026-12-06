@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Promoción</title>
   <style>
-    body { font-family: monospace, sans-serif; margin: 0; padding: 20px; background: #000; color: #00ff66; text-align: center; }
-    #matrix-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; display: block; }
+    html { background: #000; }
+    body { font-family: monospace, sans-serif; margin: 0; padding: 20px; background: transparent; color: #00ff66; text-align: center; }
+    #matrix-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
+    h1, .btn-inicio, .minigame-wrap, .panel-grid { position: relative; z-index: 1; }
     h1 { text-shadow: 0 0 10px #00ff41; }
     .btn-inicio { display: block; margin: 20px auto; padding: 12px 28px; font-size: 16px; font-weight: 700; color: #00ff66; background: rgba(0, 20, 5, 0.85); border: 1px solid #00ff41; border-radius: 8px; cursor: pointer; box-shadow: 0 0 15px rgba(0, 255, 65, 0.3); text-shadow: 0 0 5px #00ff41; transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease; }
     .btn-inicio:hover { background: #003b14; color: #ffffff; box-shadow: 0 0 20px rgba(0, 255, 65, 0.7); transform: translateY(-2px); }
