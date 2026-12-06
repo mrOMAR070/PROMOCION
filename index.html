@@ -173,11 +173,11 @@
               document.activeElement.blur();
             }
             btn.blur();
-            if (navigator.virtualKeyboard && typeof navigator.virtualKeyboard.hide === 'function') {
-              navigator.virtualKeyboard.hide();
-            }
           } else if (intento !== null) {
             alert('Contraseña incorrecta.');
+          }
+          if (navigator.virtualKeyboard && typeof navigator.virtualKeyboard.hide === 'function') {
+            navigator.virtualKeyboard.hide();
           }
         }
       });
