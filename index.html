@@ -48,6 +48,7 @@
         <input type="password" id="pass-modal-input" autocomplete="off">
         <button type="button" id="pass-modal-toggle" class="pass-toggle-btn">Ver</button>
       </div>
+      <div id="pass-modal-error" style="color: #ff003c; text-shadow: 0 0 6px #ff003c; font-size: 13px; font-weight: bold; min-height: 18px; margin-top: 6px;"></div>
       <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
         <button type="button" id="pass-modal-cancel" class="pass-btn-cancel">Cancelar</button>
         <button type="button" id="pass-modal-accept" class="pass-btn-accept">Aceptar</button>
@@ -192,6 +193,7 @@
       const passModalToggle = document.getElementById('pass-modal-toggle');
       const passModalCancel = document.getElementById('pass-modal-cancel');
       const passModalAccept = document.getElementById('pass-modal-accept');
+      const passModalError = document.getElementById('pass-modal-error');
 
       if (passModalToggle && passModalInput) {
         passModalToggle.addEventListener('click', () => {
@@ -225,6 +227,8 @@
           }
           if (valor === null) {
             passModal.style.display = 'none';
+            passModal.querySelector('.pass-modal-card').classList.remove('error-blink');
+            if (passModalError) passModalError.textContent = '';
           }
           resolve(valor);
         };
@@ -275,24 +279,31 @@
             btn.blur();
           }
         } else {
-          const intento = await pedirPassword('Ingresa tu contraseña:');
-          if (intento === storedPass) {
-            passModal.style.display = 'none';
-            desbloqueado = true;
-            panel.style.display = 'grid';
-            btn.textContent = 'BLOQUEAR';
-            titulo.textContent = 'Panel Desbloqueado';
-            if (document.activeElement && typeof document.activeElement.blur === 'function') {
-              document.activeElement.blur();
+          while (true) {
+            const intento = await pedirPassword('Ingresa tu contraseña:');
+            if (intento === null) {
+              break;
             }
-            btn.blur();
-          } else if (intento !== null) {
-            const modalCard = passModal.querySelector('.pass-modal-card');
-            modalCard.classList.add('error-blink');
-            await new Promise((r) => setTimeout(r, 500));
-            modalCard.classList.remove('error-blink');
-            passModal.style.display = 'none';
-            alert('Contraseña incorrecta.');
+            if (intento === storedPass) {
+              const modalCard = passModal.querySelector('.pass-modal-card');
+              modalCard.classList.remove('error-blink');
+              if (passModalError) passModalError.textContent = '';
+              passModal.style.display = 'none';
+              desbloqueado = true;
+              panel.style.display = 'grid';
+              btn.textContent = 'BLOQUEAR';
+              titulo.textContent = 'Panel Desbloqueado';
+              if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+              }
+              btn.blur();
+              break;
+            } else {
+              const modalCard = passModal.querySelector('.pass-modal-card');
+              modalCard.classList.add('error-blink');
+              if (passModalError) passModalError.textContent = 'Contraseña incorrecta.';
+              passModalInput.value = '';
+            }
           }
           if (navigator.virtualKeyboard && typeof navigator.virtualKeyboard.hide === 'function') {
             navigator.virtualKeyboard.hide();
