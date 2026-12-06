@@ -7,14 +7,12 @@
   <style>
     html { background: #000; }
     body { font-family: monospace, sans-serif; margin: 0; padding: 20px; background: transparent; color: #00ff66; text-align: center; }
-    #matrix-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
     h1, .btn-inicio, .minigame-wrap, .panel-grid { position: relative; z-index: 1; }
     h1 { text-shadow: 0 0 10px #00ff41; }
     .btn-inicio { display: block; margin: 20px auto; padding: 12px 28px; font-size: 16px; font-weight: 700; color: #00ff66; background: rgba(0, 20, 5, 0.85); border: 1px solid #00ff41; border-radius: 8px; cursor: pointer; box-shadow: 0 0 15px rgba(0, 255, 65, 0.3); text-shadow: 0 0 5px #00ff41; transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease; }
     .btn-inicio:hover { background: #003b14; color: #ffffff; box-shadow: 0 0 20px rgba(0, 255, 65, 0.7); transform: translateY(-2px); }
     .btn-inicio:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; background: rgba(0, 20, 5, 0.6); color: #00aa33; }
     .minigame-wrap { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; margin: 110px auto 24px; max-width: 340px; }
-    #minigame-canvas { width: 320px; height: 180px; background: transparent; border: 1px solid #00ff41; border-radius: 8px; box-shadow: 0 0 18px rgba(0, 255, 65, 0.35), inset 0 0 12px rgba(0, 255, 65, 0.15); display: block; touch-action: none; }
     .minigame-jump-btn { width: 180px; padding: 14px 24px; font-family: monospace; font-size: 16px; font-weight: 700; color: #000; background: #00ff41; border: 1px solid #00ff66; border-radius: 8px; cursor: pointer; box-shadow: 0 0 16px rgba(0, 255, 65, 0.6); text-transform: uppercase; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: transform 0.08s ease, box-shadow 0.12s ease; }
     .minigame-jump-btn:active { transform: scale(0.96); background: #33ff66; box-shadow: 0 0 24px #00ff41; }
     .panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 960px; margin: 20px auto; text-align: left; }
@@ -44,11 +42,9 @@
   </style>
 </head>
 <body>
-  <canvas id="matrix-canvas"></canvas>
   <h1>Panel Privado</h1>
   <button type="button" class="btn-inicio">INICIO</button>
   <div id="minigame-wrap" class="minigame-wrap" style="display: none;">
-    <canvas id="minigame-canvas" width="320" height="180"></canvas>
     <button type="button" id="minigame-jump-btn" class="minigame-jump-btn">SALTAR</button>
   </div>
 
@@ -100,38 +96,6 @@
 
   <script>
     (() => {
-      // Animación Matrix Canvas
-      const matrixCanvas = document.getElementById('matrix-canvas');
-      const ctx = matrixCanvas.getContext('2d');
-      const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン刀0123456789ABCDEFｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ'.split('');
-      const fontSize = 14;
-      let drops = [];
-
-      const resizeMatrix = () => {
-        matrixCanvas.width = window.innerWidth;
-        matrixCanvas.height = window.innerHeight;
-        const cols = Math.floor(matrixCanvas.width / fontSize);
-        drops = Array(cols).fill(1);
-      };
-      resizeMatrix();
-      window.addEventListener('resize', resizeMatrix);
-
-      const renderMatrix = () => {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.06)';
-        ctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
-        ctx.fillStyle = '#00ff66';
-        ctx.font = `${fontSize}px monospace`;
-        for (let i = 0; i < drops.length; i++) {
-          const char = chars[Math.floor(Math.random() * chars.length)];
-          ctx.fillText(char, i * fontSize, drops[i] * fontSize);
-          if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
-            drops[i] = 0;
-          }
-          drops[i]++;
-        }
-      };
-      setInterval(renderMatrix, 35);
-
       const btn = document.querySelector('.btn-inicio');
       const titulo = document.querySelector('h1');
       const panel = document.getElementById('panel');
@@ -268,8 +232,6 @@
       // Minijuego Hacker de Plataformas
       intentosFallidos = 0;
       const mgWrap = document.getElementById('minigame-wrap');
-      const mgCanvas = document.getElementById('minigame-canvas');
-      const mgCtx = mgCanvas.getContext('2d');
       const jumpBtn = document.getElementById('minigame-jump-btn');
       let mgAnimId = null;
       let mgTicks = 0;
@@ -345,7 +307,6 @@
       };
 
       // Disparador de salto con soporte táctil, clic o teclado
-      mgCanvas.addEventListener('pointerdown', (e) => { e.preventDefault(); doJump(); });
       jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); doJump(); });
       window.addEventListener('keydown', (e) => {
         if ((e.code === 'Space' || e.code === 'ArrowUp') && mgWrap.style.display !== 'none') {
@@ -392,7 +353,7 @@
         }
 
         // Si cae en pozo -> reinicia el nivel
-        if (player.y > mgCanvas.height + 20) {
+        if (player.y > 200) {
           resetPlayerAndEnemies();
         }
 
