@@ -141,9 +141,73 @@
         }
       };
 
-      // Autenticación con contraseña local
+      // Autenticación con contraseña local mediante modal personalizado
+      const passModal = document.getElementById('pass-modal');
+      const passModalTitle = document.getElementById('pass-modal-title');
+      const passModalInput = document.getElementById('pass-modal-input');
+      const passModalToggle = document.getElementById('pass-modal-toggle');
+      const passModalCancel = document.getElementById('pass-modal-cancel');
+      const passModalAccept = document.getElementById('pass-modal-accept');
+
+      if (passModalToggle && passModalInput) {
+        passModalToggle.addEventListener('click', () => {
+          const mostrando = passModalInput.type === 'text';
+          passModalInput.type = mostrando ? 'password' : 'text';
+          passModalToggle.textContent = mostrando ? 'Ver' : 'Ocultar';
+        });
+      }
+
+      const pedirPassword = (mensaje) => new Promise((resolve) => {
+        passModalTitle.textContent = mensaje;
+        passModalInput.value = '';
+        passModalInput.type = 'password';
+        if (passModalToggle) passModalToggle.textContent = 'Ver';
+
+        passModal.style.display = '';
+        if (getComputedStyle(passModal).display === 'none') {
+          passModal.style.display = 'flex';
+        }
+
+        const cerrar = (valor) => {
+          passModalAccept.removeEventListener('click', onAccept);
+          passModalCancel.removeEventListener('click', onCancel);
+          passModalInput.removeEventListener('keydown', onKeyDown);
+          passModalInput.blur();
+          if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+          }
+          if (navigator.virtualKeyboard && typeof navigator.virtualKeyboard.hide === 'function') {
+            navigator.virtualKeyboard.hide();
+          }
+          passModal.style.display = 'none';
+          resolve(valor);
+        };
+
+        const onAccept = () => cerrar(passModalInput.value);
+        const onCancel = () => cerrar(null);
+        const onKeyDown = (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            onAccept();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            onCancel();
+          }
+        };
+
+        passModalAccept.addEventListener('click', onAccept);
+        passModalCancel.addEventListener('click', onCancel);
+        passModalInput.addEventListener('keydown', onKeyDown);
+
+        requestAnimationFrame(() => {
+          passModalInput.focus();
+        });
+      });
+
       let desbloqueado = false;
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
+        if (passModal.style.display !== 'none') return;
+
         if (desbloqueado) {
           desbloqueado = false;
           panel.style.display = 'none';
@@ -154,16 +218,17 @@
 
         const storedPass = localStorage.getItem('panel_pass');
         if (!storedPass) {
-          const nueva = prompt('Configura tu contraseña local privada:');
+          const nueva = await pedirPassword('Configura tu contraseña local privada:');
           if (nueva && nueva.trim()) {
             localStorage.setItem('panel_pass', nueva.trim());
             desbloqueado = true;
             panel.style.display = 'grid';
             btn.textContent = 'BLOQUEAR';
             titulo.textContent = 'Panel Desbloqueado';
+            btn.blur();
           }
         } else {
-          const intento = prompt('Ingresa tu contraseña:');
+          const intento = await pedirPassword('Ingresa tu contraseña:');
           if (intento === storedPass) {
             desbloqueado = true;
             panel.style.display = 'grid';
