@@ -22,6 +22,11 @@
     .res-box { font-size: 13px; font-weight: bold; color: #00ff66; min-height: 20px; margin-top: 6px; text-shadow: 0 0 5px #00ff41; }
     .pass-modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 9999; }
     .pass-modal-card { width: 100%; max-width: 360px; background: #020f05; border: 1px solid #00ff41; border-radius: 12px; padding: 20px; box-shadow: 0 0 25px rgba(0, 255, 65, 0.35); color: #00ff66; text-align: left; box-sizing: border-box; }
+    .pass-modal-card.error-blink { animation: parpadeoRojo 0.125s infinite; }
+    @keyframes parpadeoRojo {
+      0%, 100% { border-color: #ff003c; box-shadow: 0 0 25px rgba(255, 0, 60, 0.6); }
+      50% { border-color: transparent; box-shadow: none; }
+    }
     .pass-input-wrap { position: relative; display: flex; align-items: center; margin-top: 10px; }
     .pass-toggle-btn { position: absolute; right: 8px; top: 6px; background: transparent; border: none; color: #00ff66; font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 6px; border-radius: 4px; }
     .pass-toggle-btn:hover { text-shadow: 0 0 6px #00ff41; }
@@ -218,7 +223,9 @@
           if (navigator.virtualKeyboard && typeof navigator.virtualKeyboard.hide === 'function') {
             navigator.virtualKeyboard.hide();
           }
-          passModal.style.display = 'none';
+          if (valor === null) {
+            passModal.style.display = 'none';
+          }
           resolve(valor);
         };
 
@@ -258,6 +265,7 @@
         const storedPass = localStorage.getItem('panel_pass');
         if (!storedPass) {
           const nueva = await pedirPassword('Configura tu contraseña local privada:');
+          passModal.style.display = 'none';
           if (nueva && nueva.trim()) {
             localStorage.setItem('panel_pass', nueva.trim());
             desbloqueado = true;
@@ -269,6 +277,7 @@
         } else {
           const intento = await pedirPassword('Ingresa tu contraseña:');
           if (intento === storedPass) {
+            passModal.style.display = 'none';
             desbloqueado = true;
             panel.style.display = 'grid';
             btn.textContent = 'BLOQUEAR';
@@ -278,6 +287,11 @@
             }
             btn.blur();
           } else if (intento !== null) {
+            const modalCard = passModal.querySelector('.pass-modal-card');
+            modalCard.classList.add('error-blink');
+            await new Promise((r) => setTimeout(r, 500));
+            modalCard.classList.remove('error-blink');
+            passModal.style.display = 'none';
             alert('Contraseña incorrecta.');
           }
           if (navigator.virtualKeyboard && typeof navigator.virtualKeyboard.hide === 'function') {
