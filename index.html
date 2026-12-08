@@ -39,12 +39,25 @@
     .pass-btn-cancel:hover { background: rgba(0, 255, 65, 0.15); }
     .pass-btn-accept { padding: 8px 16px; border: 1px solid #00ff41; border-radius: 6px; background: #00ff41; color: #000; font-weight: bold; cursor: pointer; box-shadow: 0 0 10px rgba(0, 255, 65, 0.5); }
     .pass-btn-accept:hover { background: #33ff66; box-shadow: 0 0 15px #00ff41; }
+    .anonymous-mask-wrap { position: relative; z-index: 1; display: block; margin: 16px auto; width: 100px; height: 100px; filter: drop-shadow(0 0 10px #00ff41); pointer-events: none; }
   </style>
 </head>
 <body>
   <canvas id="matrix-canvas"></canvas>
   <h1>Panel Privado</h1>
   <button type="button" class="btn-inicio">ENTRAR AL SISTEMA</button>
+  <div class="anonymous-mask-wrap">
+    <svg viewBox="0 0 100 100" width="100" height="100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 10 C25 10 15 35 15 60 C15 80 35 92 50 95 C65 92 85 80 85 60 C85 35 75 10 50 10 Z" fill="none" stroke="#00ff41" stroke-width="2"/>
+      <path d="M25 38 Q35 30 45 38" fill="none" stroke="#00ff41" stroke-width="2"/>
+      <path d="M55 38 Q65 30 75 38" fill="none" stroke="#00ff41" stroke-width="2"/>
+      <polygon points="28,42 42,44 32,47" fill="#00ff41"/>
+      <polygon points="72,42 58,44 68,47" fill="#00ff41"/>
+      <path d="M50 64 Q32 58 20 68 Q38 68 50 67 Q62 68 80 68 Q68 58 50 64 Z" fill="#00ff41"/>
+      <path d="M25 72 Q50 90 75 72" fill="none" stroke="#00ff41" stroke-width="2"/>
+      <polygon points="50,74 46,88 54,88" fill="#00ff41"/>
+    </svg>
+  </div>
   <div id="minigame-wrap" class="minigame-wrap" style="display: none;">
     <canvas id="minigame-canvas" width="320" height="180"></canvas>
     <button type="button" id="minigame-jump-btn" class="minigame-jump-btn">SALTAR</button>
