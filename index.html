@@ -94,6 +94,24 @@
       <button id="btn-calc" class="btn-act">Calcular</button>
       <div id="calc-output" class="res-box"></div>
     </div>
+
+    <!-- 4. Calculadora estándar -->
+    <div class="card">
+      <h2>🧮 Calculadora Estándar</h2>
+      <label style="font-size:12px;">Primer número:</label>
+      <input type="number" id="calc2-num1" step="any" placeholder="Ej. 10">
+      <label style="font-size:12px;">Operación:</label>
+      <select id="calc2-op" style="width: 100%; box-sizing: border-box; padding: 8px; border-radius: 6px; border: 1px solid #00aa33; background: #020d04; color: #00ff66; font-family: monospace; font-size: 14px; margin-bottom: 8px;">
+        <option value="+">Sumar (+)</option>
+        <option value="-">Restar (-)</option>
+        <option value="*">Multiplicar (×)</option>
+        <option value="/">Dividir (÷)</option>
+      </select>
+      <label style="font-size:12px;">Segundo número:</label>
+      <input type="number" id="calc2-num2" step="any" placeholder="Ej. 5">
+      <button id="btn-calc2" class="btn-act">Calcular</button>
+      <div id="calc2-output" class="res-box"></div>
+    </div>
   </div>
 
   <script>
@@ -194,6 +212,30 @@
           out.textContent = 'Ingresa distancia y tiempo válidos (> 0).';
         }
       };
+
+      // Calculadora estándar
+      document.getElementById('btn-calc2').addEventListener('click', () => {
+        const n1 = parseFloat(document.getElementById('calc2-num1').value);
+        const n2 = parseFloat(document.getElementById('calc2-num2').value);
+        const op = document.getElementById('calc2-op').value;
+        const out = document.getElementById('calc2-output');
+        if (isNaN(n1) || isNaN(n2)) {
+          out.textContent = 'Ingresa ambos números válidos.';
+          return;
+        }
+        let res;
+        if (op === '+') res = n1 + n2;
+        else if (op === '-') res = n1 - n2;
+        else if (op === '*') res = n1 * n2;
+        else if (op === '/') {
+          if (n2 === 0) {
+            out.textContent = 'Error: división por cero.';
+            return;
+          }
+          res = n1 / n2;
+        }
+        out.textContent = `Resultado: ${Number.isInteger(res) ? res : Number(res.toFixed(6))}`;
+      });
 
       // Autenticación con contraseña local mediante modal personalizado
       const passModal = document.getElementById('pass-modal');
