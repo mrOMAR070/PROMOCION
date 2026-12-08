@@ -41,6 +41,12 @@
     .pass-btn-accept:hover { background: #33ff66; box-shadow: 0 0 15px #00ff41; }
     .anonymous-mask-wrap { position: relative; z-index: 0; display: block; margin: 20px auto; width: 320px; height: 320px; max-width: 85vw; max-height: 85vw; filter: drop-shadow(0 0 14px #00ff41); pointer-events: none; }
     .anonymous-mask-wrap svg { width: 100%; height: 100%; display: block; }
+    .anonymous-mask-wrap .mask-eye { fill: #ff003c; animation: ojoNeonRojo 1.8s infinite; }
+    @keyframes ojoNeonRojo {
+      0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { fill: #ff003c; filter: drop-shadow(0 0 8px #ff003c) drop-shadow(0 0 14px #ff003c); opacity: 1; }
+      20%, 24%, 55% { fill: #4d0012; filter: none; opacity: 0.3; }
+      75% { fill: #ff3366; filter: drop-shadow(0 0 10px #ff003c) drop-shadow(0 0 20px #ff003c); opacity: 1; }
+    }
   </style>
 </head>
 <body>
@@ -52,8 +58,10 @@
       <path d="M50 10 C25 10 15 35 15 60 C15 80 35 92 50 95 C65 92 85 80 85 60 C85 35 75 10 50 10 Z" fill="none" stroke="#00ff41" stroke-width="2"/>
       <path d="M25 38 Q35 30 45 38" fill="none" stroke="#00ff41" stroke-width="2"/>
       <path d="M55 38 Q65 30 75 38" fill="none" stroke="#00ff41" stroke-width="2"/>
-      <polygon points="28,42 42,44 32,47" fill="#00ff41"/>
-      <polygon points="72,42 58,44 68,47" fill="#00ff41"/>
+      <g class="mask-eyes">
+        <polygon class="mask-eye" points="28,42 42,44 32,47" fill="#ff003c"/>
+        <polygon class="mask-eye" points="72,42 58,44 68,47" fill="#ff003c"/>
+      </g>
       <path d="M50 64 Q32 58 20 68 Q38 68 50 67 Q62 68 80 68 Q68 58 50 64 Z" fill="#00ff41"/>
       <path d="M25 72 Q50 90 75 72" fill="none" stroke="#00ff41" stroke-width="2"/>
       <polygon points="50,74 46,88 54,88" fill="#00ff41"/>
